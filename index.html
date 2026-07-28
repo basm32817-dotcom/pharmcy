@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الصيدلية</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>💊 الصيدلية</h2>
+            <p>نظام إدارة متكامل</p>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" onclick="showSection('dashboard')" class="active" data-section="dashboard">
+                <span class="icon">📊</span>
+                <span>لوحة التحكم</span>
+            </a>
+            <a href="#" onclick="showSection('pos')" data-section="pos">
+                <span class="icon">🛒</span>
+                <span>نقطة البيع</span>
+            </a>
+            <a href="#" onclick="showSection('drugs')" data-section="drugs">
+                <span class="icon">💊</span>
+                <span>الأدوية</span>
+            </a>
+            <a href="#" onclick="showSection('sales')" data-section="sales">
+                <span class="icon">🧾</span>
+                <span>المبيعات</span>
+            </a>
+            <a href="#" onclick="showSection('customers')" data-section="customers">
+                <span class="icon">👥</span>
+                <span>العملاء</span>
+            </a>
+            <a href="#" onclick="showSection('suppliers')" data-section="suppliers">
+                <span class="icon">🏭</span>
+                <span>الموردين</span>
+            </a>
+            <a href="#" onclick="showSection('purchases')" data-section="purchases">
+                <span class="icon">📦</span>
+                <span>طلبات الشراء</span>
+            </a>
+            <a href="#" onclick="showSection('reports')" data-section="reports">
+                <span class="icon">📈</span>
+                <span>التقارير</span>
+            </a>
+            <a href="#" onclick="showSection('alerts')" data-section="alerts">
+                <span class="icon">🔔</span>
+                <span>التنبيهات</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- ===== Dashboard ===== -->
+        <div class="section active" id="section-dashboard">
+            <div class="page-header">
+                <h1>لوحة التحكم</h1>
+            </div>
+            <div class="stats-grid" id="dashboardStats"></div>
+            <div class="table-container">
+                <h3 style="margin-bottom:15px; color:#2c3e50;">آخر المبيعات</h3>
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>العميل</th><th>المبلغ</th><th>التاريخ</th></tr>
+                    </thead>
+                    <tbody id="recentSales"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===== POS ===== -->
+        <div class="section" id="section-pos">
+            <div class="page-header">
+                <h1>🛒 نقطة البيع</h1>
+            </div>
+            <div class="pos-container">
+                <div class="drug-search-area">
+                    <input type="text" id="posSearch" placeholder="ابحث عن دواء بالاسم أو الباركود..." oninput="searchDrugsPOS()">
+                    <div class="drug-results" id="posDrugResults"></div>
+                </div>
+                <div class="cart-area">
+                    <div class="cart-header">
+                        <h3>🛒 سلة المشتريات</h3>
+                        <button class="btn btn-danger btn-sm" onclick="clearCart()">🗑️ تفريغ</button>
+                    </div>
+                    <div class="cart-items" id="cartItems">
+                        <div class="empty-cart">
+                            <div class="icon">🛒</div>
+                            <p>السلة فاضية</p>
+                        </div>
+                    </div>
+                    <div class="cart-summary">
+                        <div class="cart-summary-row"><span>المجموع:</span><span id="cartTotal">0</span> ج.م</div>
+                        <div class="cart-summary-row"><span>الخصم:</span><input type="number" id="cartDiscount" value="0" min="0" style="width:80px;text-align:center;border:1px solid #ddd;border-radius:6px;padding:4px" onchange="updateCartSummary()"></div>
+                        <div class="cart-summary-row total"><span>الإجمالي:</span><span id="cartFinalTotal">0</span> ج.م</div>
+                    </div>
+                    <div class="cart-actions">
+                        <select id="posCustomer" style="padding:10px;border:1px solid #ddd;border-radius:8px;direction:rtl">
+                            <option value="">عميل عادي (بدون حساب)</option>
+                        </select>
+                        <select id="paymentMethod" style="padding:10px;border:1px solid #ddd;border-radius:8px;direction:rtl">
+                            <option value="cash">💵 كاش</option>
+                            <option value="card">💳 فيزا / كارت</option>
+                            <option value="transfer">🏦 تحويل بنكي</option>
+                        </select>
+                        <input type="number" id="paidAmount" placeholder="المبلغ المدفوع" min="0">
+                        <button class="btn btn-success" onclick="completeSale()" style="width:100%;padding:14px;font-size:1.1rem">✅ إتمام البيع</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Drugs ===== -->
+        <div class="section" id="section-drugs">
+            <div class="page-header">
+                <h1>💊 إدارة الأدوية</h1>
+                <button class="btn btn-primary" onclick="openDrugModal()">+ إضافة دواء جديد</button>
+            </div>
+            <div class="table-container">
+                <div class="table-header">
+                    <div class="search-box">
+                        <input type="text" id="drugSearch" placeholder="بحث عن دواء..." oninput="loadDrugs()">
+                    </div>
+                    <div class="filter-bar">
+                        <select id="drugCategoryFilter" onchange="loadDrugs()">
+                            <option value="">كل التصنيفات</option>
+                        </select>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th><th>اسم الدواء</th><th>التصنيف</th><th>الشركة</th>
+                            <th>الباركود</th><th>سعر الشراء</th><th>سعر البيع</th>
+                            <th>الكمية</th><th>الصلاحية</th><th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="drugsTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===== Sales ===== -->
+        <div class="section" id="section-sales">
+            <div class="page-header">
+                <h1>🧾 سجل المبيعات</h1>
+            </div>
+            <div class="table-container">
+                <div class="table-header">
+                    <div class="filter-bar">
+                        <label>من:</label><input type="date" id="salesFrom">
+                        <label>إلى:</label><input type="date" id="salesTo">
+                        <button class="btn btn-primary btn-sm" onclick="loadSales()">بحث</button>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>العميل</th><th>المبلغ</th><th>الخصم</th><th>المدفوع</th><th>المتبقي</th><th>التاريخ</th><th>إجراءات</th></tr>
+                    </thead>
+                    <tbody id="salesTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===== Customers ===== -->
+        <div class="section" id="section-customers">
+            <div class="page-header">
+                <h1>👥 إدارة العملاء</h1>
+                <button class="btn btn-primary" onclick="openCustomerModal()">+ إضافة عميل</button>
+            </div>
+            <div class="table-container">
+                <div class="table-header">
+                    <div class="search-box">
+                        <input type="text" id="customerSearch" placeholder="بحث عن عميل..." oninput="loadCustomers()">
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>الاسم</th><th>الموبايل</th><th>الإيميل</th><th>العنوان</th><th>إجراءات</th></tr>
+                    </thead>
+                    <tbody id="customersTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===== Suppliers ===== -->
+        <div class="section" id="section-suppliers">
+            <div class="page-header">
+                <h1>🏭 إدارة الموردين</h1>
+                <button class="btn btn-primary" onclick="openSupplierModal()">+ إضافة مورد</button>
+            </div>
+            <div class="table-container">
+                <div class="table-header">
+                    <div class="search-box">
+                        <input type="text" id="supplierSearch" placeholder="بحث عن مورد..." oninput="loadSuppliers()">
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>الاسم</th><th>الموبايل</th><th>الشركة</th><th>الإيميل</th><th>إجراءات</th></tr>
+                    </thead>
+                    <tbody id="suppliersTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===== Purchase Orders ===== -->
+        <div class="section" id="section-purchases">
+            <div class="page-header">
+                <h1>📦 طلبات الشراء</h1>
+                <button class="btn btn-primary" onclick="openPurchaseModal()">+ طلب شراء جديد</button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>المورد</th><th>المبلغ</th><th>الحالة</th><th>التاريخ</th></tr>
+                    </thead>
+                    <tbody id="purchasesTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===== Reports ===== -->
+        <div class="section" id="section-reports">
+            <div class="page-header">
+                <h1>📈 التقارير</h1>
+            </div>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showReportTab('sales-report')">تقرير المبيعات</button>
+                <button class="tab-btn" onclick="showReportTab('profit-report')">تقرير الأرباح</button>
+                <button class="tab-btn" onclick="showReportTab('top-drugs')">الأدوية الأكثر مبيعاً</button>
+            </div>
+            <div id="report-content">
+                <div class="filter-bar" style="margin-bottom:20px">
+                    <label>من:</label><input type="date" id="reportFrom">
+                    <label>إلى:</label><input type="date" id="reportTo">
+                    <button class="btn btn-primary btn-sm" onclick="loadCurrentReport()">عرض</button>
+                </div>
+                <div id="reportData"></div>
+            </div>
+        </div>
+
+        <!-- ===== Alerts ===== -->
+        <div class="section" id="section-alerts">
+            <div class="page-header">
+                <h1>🔔 التنبيهات</h1>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon red">⚠️</div>
+                    <div class="stat-info"><h3 id="lowStockCount">0</h3><p>أدوية مخزونها منخفض</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange">⏰</div>
+                    <div class="stat-info"><h3 id="expiringCount">0</h3><p>أدوية قارب انتهاء صلاحيتها</p></div>
+                </div>
+            </div>
+            <div class="table-container">
+                <h3 style="margin-bottom:15px;color:#c0392b">⚠️ مخزون منخفض</h3>
+                <table>
+                    <thead><tr><th>#</th><th>الدواء</th><th>الكمية الحالية</th><th>الحد الأدنى</th></tr></thead>
+                    <tbody id="lowStockTable"></tbody>
+                </table>
+            </div>
+            <div class="table-container">
+                <h3 style="margin-bottom:15px;color:#e67e22">⏰ قارب الانتهاء</h3>
+                <table>
+                    <thead><tr><th>#</th><th>الدواء</th><th>تاريخ الانتهاء</th><th>الأيام المتبقية</th></tr></thead>
+                    <tbody id="expiringTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Drug Modal ===== -->
+    <div class="modal-overlay" id="drugModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="drugModalTitle">إضافة دواء جديد</h2>
+                <button class="modal-close" onclick="closeModal('drugModal')">&times;</button>
+            </div>
+            <form id="drugForm" onsubmit="saveDrug(event)">
+                <input type="hidden" id="drugId">
+                <div class="form-row">
+                    <div class="form-group"><label>اسم الدواء *</label><input type="text" id="drugName" required></div>
+                    <div class="form-group"><label>الاسم العلمي</label><input type="text" id="drugScientific"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>التصنيف</label>
+                        <input type="text" id="drugCategory" list="categoryList" placeholder="اختر أو اكتب">
+                        <datalist id="categoryList"></datalist>
+                    </div>
+                    <div class="form-group"><label>الشركة المصنعة</label><input type="text" id="drugCompany"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>الباركود</label><input type="text" id="drugBarcode"></div>
+                    <div class="form-group"><label>تاريخ الصلاحية</label><input type="date" id="drugExpiry"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>سعر الشراء (ج.م)</label><input type="number" id="drugBuyPrice" min="0" step="0.01"></div>
+                    <div class="form-group"><label>سعر البيع (ج.م)</label><input type="number" id="drugSellPrice" min="0" step="0.01"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>الكمية</label><input type="number" id="drugQuantity" min="0"></div>
+                    <div class="form-group"><label>الحد الأدنى</label><input type="number" id="drugMinQuantity" min="0" value="5"></div>
+                </div>
+                <div class="form-group"><label>ملاحظات</label><textarea id="drugNotes" rows="2"></textarea></div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">💾 حفظ</button>
+                    <button type="button" class="btn btn-warning" onclick="closeModal('drugModal')">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== Customer Modal ===== -->
+    <div class="modal-overlay" id="customerModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="customerModalTitle">إضافة عميل</h2>
+                <button class="modal-close" onclick="closeModal('customerModal')">&times;</button>
+            </div>
+            <form id="customerForm" onsubmit="saveCustomer(event)">
+                <input type="hidden" id="customerId">
+                <div class="form-row">
+                    <div class="form-group"><label>الاسم *</label><input type="text" id="customerName" required></div>
+                    <div class="form-group"><label>الموبايل</label><input type="text" id="customerPhone"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>الإيميل</label><input type="email" id="customerEmail"></div>
+                    <div class="form-group"><label>العنوان</label><input type="text" id="customerAddress"></div>
+                </div>
+                <div class="form-group"><label>ملاحظات</label><textarea id="customerNotes" rows="2"></textarea></div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">💾 حفظ</button>
+                    <button type="button" class="btn btn-warning" onclick="closeModal('customerModal')">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== Supplier Modal ===== -->
+    <div class="modal-overlay" id="supplierModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="supplierModalTitle">إضافة مورد</h2>
+                <button class="modal-close" onclick="closeModal('supplierModal')">&times;</button>
+            </div>
+            <form id="supplierForm" onsubmit="saveSupplier(event)">
+                <input type="hidden" id="supplierId">
+                <div class="form-row">
+                    <div class="form-group"><label>الاسم *</label><input type="text" id="supplierName" required></div>
+                    <div class="form-group"><label>الموبايل</label><input type="text" id="supplierPhone"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>الشركة</label><input type="text" id="supplierCompany"></div>
+                    <div class="form-group"><label>الإيميل</label><input type="email" id="supplierEmail"></div>
+                </div>
+                <div class="form-group"><label>العنوان</label><input type="text" id="supplierAddress"></div>
+                <div class="form-group"><label>ملاحظات</label><textarea id="supplierNotes" rows="2"></textarea></div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">💾 حفظ</button>
+                    <button type="button" class="btn btn-warning" onclick="closeModal('supplierModal')">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== Purchase Modal ===== -->
+    <div class="modal-overlay" id="purchaseModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>طلب شراء جديد</h2>
+                <button class="modal-close" onclick="closeModal('purchaseModal')">&times;</button>
+            </div>
+            <form id="purchaseForm" onsubmit="savePurchase(event)">
+                <div class="form-group"><label>المورد</label>
+                    <select id="purchaseSupplier"></select>
+                </div>
+                <div id="purchaseItems">
+                    <div class="form-row purchase-item" style="margin-bottom:10px;align-items:end">
+                        <div class="form-group" style="flex:2"><label>الدواء *</label><select class="purchase-drug" required></select></div>
+                        <div class="form-group" style="flex:1"><label>الكمية *</label><input type="number" class="purchase-qty" min="1" value="1" required></div>
+                        <div class="form-group" style="flex:1"><label>سعر الوحدة</label><input type="number" class="purchase-price" min="0" step="0.01" value="0"></div>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.purchase-item').remove()">✕</button>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" onclick="addPurchaseItemRow()" style="margin-bottom:15px">+ إضافة صنف</button>
+                <div class="form-group"><label>ملاحظات</label><textarea id="purchaseNotes" rows="2"></textarea></div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">💾 حفظ الطلب</button>
+                    <button type="button" class="btn btn-warning" onclick="closeModal('purchaseModal')">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== View Sale Modal ===== -->
+    <div class="modal-overlay" id="viewSaleModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>تفاصيل الفاتورة</h2>
+                <button class="modal-close" onclick="closeModal('viewSaleModal')">&times;</button>
+            </div>
+            <div id="saleDetails"></div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="printInvoice()">🖨️ طباعة</button>
+                <button class="btn btn-warning" onclick="closeModal('viewSaleModal')">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
